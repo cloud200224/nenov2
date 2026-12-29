@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neno</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-main: #060914;
+      --bg-card: rgba(16, 25, 52, 0.9);
+      --bg-input: #142040;
+      --border-glass: rgba(148, 163, 184, 0.18);
+      --border-gold: rgba(251, 191, 36, 0.56);
+      --text-main: #f8fafc;
+      --text-muted: #9fb0d4;
+      --gold-1: #fef08a;
+      --gold-2: #f59e0b;
+      --gold-3: #d97706;
+      --violet-glow: #8b5cf6;
+      --cyan-glow: #22d3ee;
+      --rose-glow: #fb7185;
+      --emerald-glow: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --success-text: #6ee7b7;
+      --error-bg: rgba(244, 63, 94, 0.18);
+      --error-text: #fda4af;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(139, 92, 246, 0.25), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.14), transparent 48%),
+        var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: linear-gradient(180deg, rgba(12, 20, 44, 0.95) 0%, rgba(6, 9, 20, 0.99) 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 64px rgba(0, 0, 0, 0.72);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(251, 191, 36, 0.24), transparent 45%),
+        radial-gradient(circle at 20% 75%, rgba(139, 92, 246, 0.28), transparent 50%),
+        linear-gradient(155deg, #060914 0%, #101938 55%, #1e1b4b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .splash-logo-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(254, 240, 138, 0.28), rgba(139, 92, 246, 0.34));
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 14px 38px rgba(245, 158, 11, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--gold-1);
+      margin-bottom: 14px;
+    }
+
+    #splash h1 {
+      font-size: 2.25rem;
+      margin: 0;
+      background: linear-gradient(90deg, #ffffff 0%, #fef08a 58%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.6px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3.5px solid rgba(255, 255, 255, 0.14);
+      border-top-color: var(--gold-2);
+      border-right-color: var(--cyan-glow);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-top: 22px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 15, 33, 0.92);
+      backdrop-filter: blur(18px);
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-glass);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
+    }
+
+    header h2 {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fef08a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.4px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 32, 64, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #f1f5f9;
+      padding: 4px 11px 4px 4px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      max-width: 185px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .avatar-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #8b5cf6, #f59e0b);
+      color: #060914;
+      font-weight: 800;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .user-handle {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    /* Main Content */
+    .content {
+      padding: 15px 16px 96px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      padding: 15px;
+      margin-bottom: 13px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      margin: 4px 0;
+    }
+
+    /* Top Balance Frame on Home + Corner Trading Sparkline */
+    .home-balance-frame {
+      background:
+        radial-gradient(circle at 92% 15%, rgba(251, 191, 36, 0.25), transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(139, 92, 246, 0.24), transparent 52%),
+        linear-gradient(135deg, #1b2956 0%, #101936 58%, #1d1842 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 16px 16px;
+      margin-bottom: 13px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.46), 0 0 28px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .home-balance-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fde68a;
+      letter-spacing: 0.3px;
+    }
+
+    .home-balance-value {
+      font-size: 2.05rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fef08a 0%, #fbbf24 55%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .corner-rate-widget {
+      background: linear-gradient(160deg, rgba(10, 17, 36, 0.9), rgba(7, 12, 26, 0.86));
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 17px;
+      padding: 8px 10px;
+      min-width: 122px;
+      text-align: right;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .corner-rate-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .corner-rate-val {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--gold-1);
+      margin-top: 1px;
+    }
+
+    .corner-rate-chg {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--emerald-glow);
+      margin-top: 1px;
+    }
+
+    .corner-rate-chg.down {
+      color: var(--rose-glow);
+    }
+
+    .corner-spark-svg {
+      display: block;
+      width: 102px;
+      height: 28px;
+      margin: 4px 0 0 auto;
+    }
+
+    /* Side-by-Side Row: Gift Box + Today's Income */
+    .dual-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 13px;
+    }
+
+    .gift-box-card {
+      margin: 0;
+      padding: 15px 12px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(251, 113, 133, 0.28), transparent 62%),
+        linear-gradient(155deg, #281d48 0%, #121b38 100%);
+      border: 1.5px solid rgba(251, 113, 133, 0.48);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .gift-box-card:disabled {
+      border-color: rgba(148, 163, 184, 0.2);
+      background: linear-gradient(155deg, #16203d 0%, #0d152b 100%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .gift-emoji {
+      font-size: 2.1rem;
+      line-height: 1.05;
+      filter: drop-shadow(0 6px 14px rgba(251, 113, 133, 0.4));
+    }
+
+    .gift-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .gift-sub {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fda4af;
+    }
+
+    .today-income-card {
+      background:
+        radial-gradient(circle at 88% 15%, rgba(52, 211, 153, 0.25), transparent 58%),
+        linear-gradient(155deg, #112d3e 0%, #0f1835 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.44);
+      border-radius: 22px;
+      padding: 15px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .today-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+
+    .today-amount {
+      font-size: 1.62rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #6ee7b7, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin: 6px 0 2px;
+    }
+
+    .today-unit {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* Watch Ads Card */
+    .progress-wrap {
+      margin: 6px 0 12px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6, #22d3ee, #facc15);
+      transition: width 0.25s ease;
+    }
+
+    .watch-ads-btn {
+      margin-top: 0;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #06b6d4 100%);
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    /* Gold Scratch Card */
+    .scratch-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .scratch-chances-pill {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(139, 92, 246, 0.22));
+      border: 1px solid var(--border-gold);
+      color: var(--gold-1);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .gold-card-cover {
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 19px;
+      margin-top: 0;
+      background: linear-gradient(130deg, #fef08a 0%, #f59e0b 48%, #d97706 100%);
+      color: #090d16;
+      border: 1.5px solid rgba(254, 249, 195, 0.92);
+      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .gold-card-title {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: #090d16;
+    }
+
+    .gold-card-sub {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: rgba(9, 13, 22, 0.8);
+      margin-top: 2px;
+    }
+
+    .gold-card-spark {
+      font-size: 1.75rem;
+    }
+
+    .scratch-stage {
+      position: relative;
+      width: 100%;
+      height: 154px;
+      border-radius: 19px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold);
+      background:
+        radial-gradient(circle at center, rgba(251, 191, 36, 0.25), transparent 65%),
+        linear-gradient(145deg, #1b2852 0%, #0f172e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .scratch-underlay {
+      text-align: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .scratch-underlay-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+
+    .scratch-underlay-prize {
+      font-size: 2.05rem;
+      font-weight: 900;
+      color: var(--gold-1);
+      margin-top: 4px;
+      text-shadow: 0 4px 18px rgba(251, 191, 36, 0.42);
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Scratch Result Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.82);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .scratch-popup-card {
+      width: 100%;
+      max-width: 340px;
+      background:
+        radial-gradient(circle at top, rgba(251, 191, 36, 0.28), transparent 62%),
+        linear-gradient(160deg, #1b2852 0%, #0d1429 100%);
+      border: 1.5px solid var(--gold-2);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72), 0 0 34px rgba(251, 191, 36, 0.26);
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup-trophy {
+      font-size: 2.7rem;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .popup-reward-amount {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: var(--gold-1);
+      margin: 6px 0 14px;
+    }
+
+    /* Channel Join Mandatory Popup (7s + Covered Link + +15 Coins) */
+    #channelJoinModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .cj-card {
+      width: 100%;
+      max-width: 370px;
+      background:
+        radial-gradient(circle at top, rgba(251, 191, 36, 0.24), transparent 58%),
+        linear-gradient(160deg, #18254c 0%, #0b1226 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .cj-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--gold-1);
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      margin-bottom: 10px;
+    }
+
+    .cj-title {
+      margin: 0 0 4px;
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .cj-sub {
+      margin: 0 0 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .cj-cover-box {
+      position: relative;
+      background: rgba(15, 23, 46, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      padding: 14px 12px;
+      overflow: hidden;
+    }
+
+    .cj-blurred-link {
+      display: block;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      filter: blur(6px);
+      user-select: none;
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cj-join-btn {
+      margin-top: 0;
+      padding: 13px 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 60%, #d97706 100%);
+      color: #060914;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.32);
+    }
+
+    /* Account Profile Header */
+    .account-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+
+    .account-pf {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #8b5cf6, #f59e0b);
+      color: #060914;
+      font-weight: 800;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.22);
+    }
+
+    .account-pf img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .account-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .account-username {
+      font-size: 0.84rem;
+      color: var(--gold-1);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Coin Popup Box on Account */
+    .coin-popup-box {
+      background:
+        radial-gradient(circle at top right, rgba(251, 191, 36, 0.25), transparent 56%),
+        radial-gradient(circle at bottom left, rgba(34, 211, 238, 0.14), transparent 55%),
+        linear-gradient(150deg, #1d2b57 0%, #101833 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .coin-popup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .coin-popup-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #060914;
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .coin-popup-amount {
+      font-size: 2.35rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fef08a, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin: 4px 0 0;
+    }
+
+    /* Account Action Icons */
+    .account-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action-icon-btn {
+      margin: 0;
+      padding: 13px 6px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, #19264d 0%, #101936 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .action-icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .badge-withdraw {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .badge-history {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.26), rgba(59, 130, 246, 0.15));
+      border: 1px solid rgba(34, 211, 238, 0.4);
+    }
+
+    .badge-refer {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(244, 63, 94, 0.16));
+      border: 1px solid rgba(192, 132, 252, 0.4);
+    }
+
+    .action-icon-btn.active-action {
+      border-color: var(--gold-2);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.2), rgba(25, 38, 77, 0.96));
+      color: var(--gold-1);
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.18);
+    }
+
+    /* Inputs & Buttons */
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin: 10px 0 5px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: var(--bg-input);
+      color: #ffffff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold-2);
+    }
+
+    input:disabled, input[readonly] {
+      background: rgba(15, 23, 46, 0.72);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.14);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #ffffff;
+      margin-top: 10px;
+      transition: transform 0.14s ease, filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+
+    button:disabled {
+      background: #233052;
+      color: #8fa1c7;
+      cursor: not-allowed;
+      opacity: 0.85;
+      box-shadow: none;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 60%, #d97706 100%);
+      color: #060914;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-small {
+      padding: 9px 12px;
+      font-size: 0.84rem;
+    }
+
+    .refer-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .refer-btn-row button {
+      margin-top: 0;
+    }
+
+    .wave-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.12));
+      border: 1px solid var(--border-gold);
+      color: var(--gold-1);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+
+    /* Messages */
+    .msg {
+      font-size: 0.84rem;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .msg.ok {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: var(--success-text);
+    }
+
+    .msg.err {
+      display: block;
+      background: var(--error-bg);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--error-text);
+    }
+
+    /* Top 10 Leaderboard */
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: rgba(20, 32, 64, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .leader-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--bg-input);
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .rank-1 {
+      background: linear-gradient(135deg, rgba(254, 240, 138, 0.28), rgba(245, 158, 11, 0.24));
+      color: #fde047;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+    }
+
+    .rank-2 {
+      background: rgba(226, 232, 240, 0.18);
+      color: #e2e8f0;
+      border: 1px solid rgba(203, 213, 225, 0.38);
+    }
+
+    .rank-3 {
+      background: rgba(251, 146, 60, 0.2);
+      color: #fdba74;
+      border: 1px solid rgba(251, 146, 60, 0.4);
+    }
+
+    .leader-pf {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #8b5cf6, #f59e0b);
+      color: #060914;
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .leader-pf img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .leader-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .leader-coins {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--gold-1);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .my-rank-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(245, 158, 11, 0.16));
+      border: 1px solid var(--border-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .my-rank-label {
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    .my-rank-val {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--gold-1);
+    }
+
+    /* History & Refer */
+    .history-item {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(20, 32, 64, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .status-pill {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold-1);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      text-transform: uppercase;
+    }
+
+    .status-pill.paid {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--emerald-glow);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .status-pill.rejected {
+      background: rgba(251, 113, 133, 0.18);
+      color: var(--rose-glow);
+      border-color: rgba(251, 113, 133, 0.4);
+    }
+
+    .ref-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(20, 32, 64, 0.72);
+      border: 1px solid var(--border-glass);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .ref-summary-val {
+      color: var(--emerald-glow);
+      font-weight: 900;
+    }
+
+    .ref-code-box {
+      background: linear-gradient(145deg, rgba(20, 32, 64, 0.95), rgba(30, 27, 75, 0.85));
+      border: 1.5px dashed var(--border-gold);
+      border-radius: 15px;
+      padding: 12px;
+      text-align: center;
+      margin: 8px 0;
+    }
+
+    .ref-code-val {
+      font-size: 1.28rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--gold-1);
+    }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: rgba(9, 15, 33, 0.96);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-glass);
+      display: flex;
+      padding: 5px 8px 7px;
+      z-index: 30;
+    }
+
+    nav button {
+      flex: 1;
+      margin: 0 3px;
+      padding: 7px 4px;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    nav button .nav-ico {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    nav button.active {
+      color: var(--gold-1);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(139, 92, 246, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-logo-ring">N</div>
+    <h1>Neno</h1>
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Scratch Card Reward Popup Modal -->
+  <div class="modal-backdrop hidden" id="scratchRewardModal">
+    <div class="scratch-popup-card">
+      <div class="popup-trophy">🪙</div>
+      <div class="muted" style="margin:0; font-weight:700; color:#e2e8f0;">ရရှိသော Coin</div>
+      <div class="popup-reward-amount" id="scratchPopupCoins">+0 Coins</div>
+      <button class="btn-gold" style="margin-top:0;" onclick="closeScratchPopup()">OK</button>
+    </div>
+  </div>
+
+  <!-- Channel Join Welcome Popup (7s + Covered Link + One-by-One + +15 Coins) -->
+  <div class="hidden" id="channelJoinModal">
+    <div class="cj-card">
+      <div class="cj-pill" id="cjStepBadge">Channel 1 / 3 · +15 Coins</div>
+      <h3 class="cj-title" id="cjChannelName">Channel join ပီး coin ရယူပါ</h3>
+      <p class="cj-sub" id="cjTimerSub">စောင့်ဆိုင်းချိန် 7s</p>
+
+      <div class="cj-cover-box">
+        <span class="cj-blurred-link" id="cjHiddenLinkText">https://t.me/adcraftclass</span>
+        <button type="button" class="cj-join-btn" id="cjJoinActionBtn" disabled onclick="handleChannelJoinClick()">
+          <span>📢</span>
+          <span id="cjJoinBtnText">7s စောင့်ပါ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand-wrap">
+        <span class="brand-dot"></span>
+        <h2>Neno</h2>
+      </div>
+      <div class="user-pill" id="headerUserBadge">
+        <span class="avatar-circle" id="headerAvatar">U</span>
+        <span class="user-handle" id="headerUserText">@user</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 1. အိမ် SCREEN -->
+      <section id="tab-home">
+        <!-- Top Coin Frame + Corner Trading Sparkline -->
+        <div class="home-balance-frame">
+          <div>
+            <div class="home-balance-label">လက်ကျန် Coin</div>
+            <div class="home-balance-value" id="homeTotalCoins">0</div>
+          </div>
+
+          <div class="corner-rate-widget" aria-label="Coin Price Chart">
+            <div class="corner-rate-label">COIN RATE</div>
+            <div class="corner-rate-val" id="cornerCoinPrice">1.00 MMK</div>
+            <div class="corner-rate-chg" id="cornerCoinChange">+2.4%</div>
+            <svg class="corner-spark-svg" viewBox="0 0 102 28" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="nenoTradeStroke" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f59e0b" />
+                  <stop offset="55%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#fef08a" />
+                </linearGradient>
+                <linearGradient id="nenoTradeFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(52, 211, 153, 0.32)" />
+                  <stop offset="100%" stop-color="rgba(52, 211, 153, 0.0)" />
+                </linearGradient>
+              </defs>
+              <polygon id="cornerSparkArea" fill="url(#nenoTradeFill)" points="2,22 18,16 34,20 51,10 68,15 85,6 100,11 100,26 2,26" />
+              <polyline id="cornerSparkPolyline" fill="none" stroke="url(#nenoTradeStroke)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="2,22 18,16 34,20 51,10 68,15 85,6 100,11" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Side-by-Side: Gift Box + Today's Income -->
+        <div class="dual-row">
+          <button type="button" class="gift-box-card" id="dailyGiftBtn" onclick="claimDaily()">
+            <span class="gift-emoji">🎁</span>
+            <span class="gift-title">နေ့စဉ်လက်ဆောင်</span>
+            <span class="gift-sub" id="dailyGiftStatus">+5 Coins</span>
+          </button>
+
+          <div class="today-income-card">
+            <div class="today-label">ယနေ့ဝင်ငွေ</div>
+            <div class="today-amount" id="todayIncomeValue">0</div>
+            <div class="today-unit">Coins</div>
+          </div>
+        </div>
+        <div class="msg" id="dailyMsg" style="margin-top:0; margin-bottom:13px;"></div>
+
+        <!-- Watch to Ads Card -->
+        <div class="card">
+          <div class="progress-wrap" style="margin-top:0;">
+            <div class="progress-head">
+              <span>ယနေ့ Task</span>
+              <span id="taskCounterLabel">0/100</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="taskProgressBar"></div>
+            </div>
+          </div>
+          <button type="button" class="watch-ads-btn" id="adTaskBtn" onclick="startAdTask()">
+            <span>📺</span>
+            <span>Watch to Ads (+1 Coin)</span>
+          </button>
+        </div>
+
+        <!-- Gold Scratch Card -->
+        <div class="card">
+          <div class="scratch-header-row">
+            <span class="section-title" style="margin:0;">ခဲခြစ်ကဒ်</span>
+            <span class="scratch-chances-pill" id="scratchChancesBadge">0 ကြိမ်</span>
+          </div>
+
+          <button type="button" class="gold-card-cover" id="openScratchCoverBtn" onclick="prepareScratchCard()">
+            <div>
+              <div class="gold-card-title">Gold Scratch Card</div>
+              <div class="gold-card-sub" id="scratchCoverHint">နှိပ်၍ ဖွင့်ပါ</div>
+            </div>
+            <span class="gold-card-spark">✨</span>
+          </button>
+
+          <div class="scratch-stage hidden" id="scratchStage">
+            <div class="scratch-underlay">
+              <div class="scratch-underlay-tag">SCRATCH REWARD</div>
+              <div class="scratch-underlay-prize" id="scratchPrizeReveal">+0</div>
+            </div>
+            <canvas id="scratchCanvas" width="360" height="154"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ထိပ်တန်း SCREEN (TOP 10 + Global Rank) -->
+      <section id="tab-top10" class="hidden">
+        <div class="card">
+          <div class="section-title">ထိပ်တန်း ၁၀ ဦး</div>
+          <div id="leaderboardList" class="muted">Loading...</div>
+          <div class="my-rank-box" id="myGlobalRankBox">
+            <span class="my-rank-label">မိမိအဆင့်</span>
+            <span class="my-rank-val" id="myGlobalRankValue">-</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. မိမိအကောင့် SCREEN -->
+      <section id="tab-account" class="hidden">
+        <div class="card">
+          <div class="account-header">
+            <div class="account-pf" id="accPfBox">U</div>
+            <div>
+              <div class="account-name" id="accNameText">User</div>
+              <div class="account-username" id="accUsernameText">@user</div>
+            </div>
+          </div>
+
+          <div class="coin-popup-box">
+            <div class="coin-popup-top">
+              <span class="coin-popup-badge">COIN</span>
+              <span class="muted" style="margin:0;">လက်ကျန်</span>
+            </div>
+            <div class="coin-popup-amount" id="accCoinPopupAmount">0</div>
+          </div>
+
+          <div class="account-actions-grid">
+            <button type="button" class="action-icon-btn active-action" id="actBtn-withdraw" onclick="openAccountPanel('withdraw')">
+              <span class="action-icon-badge badge-withdraw">💸</span>
+              <span>ငွေထုတ်မည်</span>
+            </button>
+            <button type="button" class="action-icon-btn" id="actBtn-history" onclick="openAccountPanel('history')">
+              <span class="action-icon-badge badge-history">📜</span>
+              <span>ငွေထုတ်မှတ်တမ်း</span>
+            </button>
+            <button type="button" class="action-icon-btn" id="actBtn-refer" onclick="openAccountPanel('refer')">
+              <span class="action-icon-badge badge-refer">🎁</span>
+              <span>ဖိတ်ခေါ်မည်</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel A: ငွေထုတ်မည် (Wave Only) -->
+        <div class="card" id="panel-withdraw">
+          <div class="section-title">
+            <span>ငွေထုတ်မည်</span>
+            <span class="wave-badge">Wave</span>
+          </div>
+
+          <div id="bankLinkForm">
+            <label for="waveHolderName">နာမည်</label>
+            <input type="text" id="waveHolderName" placeholder="Wave နာမည်" />
+
+            <label for="wavePhoneInput">ဖုန်းနံပါတ်</label>
+            <input type="tel" id="wavePhoneInput" placeholder="09xxxxxxxxx" />
+
+            <button class="btn-gold" id="linkBankBtn" onclick="linkWaveBank()">ဘဏ်ချိတ်ဆက်မည်</button>
+            <div class="msg" id="bankLinkMsg"></div>
+          </div>
+
+          <div id="waveWithdrawForm" class="hidden">
+            <label for="lockedWaveName">နာမည်</label>
+            <input type="text" id="lockedWaveName" readonly disabled />
+
+            <label for="lockedWavePhone">ဖုန်းနံပါတ်</label>
+            <input type="text" id="lockedWavePhone" readonly disabled />
+
+            <label for="wdCoinAmount">ပမာဏ (အနည်းဆုံး 3,000 Coins)</label>
+            <input type="number" id="wdCoinAmount" placeholder="3000" min="3000" step="1" />
+
+            <button class="btn-gold" id="submitWithdrawBtn" onclick="submitWaveWithdraw()">ငွေထုတ်မည်</button>
+            <div class="msg" id="wdMsg"></div>
+          </div>
+        </div>
+
+        <!-- Panel B: ငွေထုတ်မှတ်တမ်း -->
+        <div class="card hidden" id="panel-history">
+          <div class="section-title">ငွေထုတ်မှတ်တမ်း</div>
+          <div id="withdrawHistoryList" class="muted">Loading...</div>
+          <button class="btn-small" onclick="loadWithdrawHistory()">ပြန်စစ်မယ်</button>
+        </div>
+
+        <!-- Panel C: ဖိတ်ခေါ်မည် -->
+        <div class="card hidden" id="panel-refer">
+          <div class="section-title">ဖိတ်ခေါ်မည်</div>
+          <div class="ref-summary-bar">
+            <span>ဖိတ်ခေါ်ပြီးသူ</span>
+            <span class="ref-summary-val" id="myReferralCountVal">0</span>
+          </div>
+          <div class="ref-code-box">
+            <div class="muted" style="margin:0 0 4px;">Refer Code</div>
+            <div class="ref-code-val" id="myReferCodeDisplay">-</div>
+          </div>
+          <label for="myInviteLinkInput">Invite Link</label>
+          <input type="text" id="myInviteLinkInput" readonly />
+          <div class="refer-btn-row">
+            <button class="btn-gold" onclick="copyInviteLink()">Copy</button>
+            <button onclick="shareInviteLink()">Share</button>
+          </div>
+          <div class="msg" id="refMsg"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Menu Bar -->
+    <nav>
+      <button id="nav-home" class="active" onclick="switchTab('home')">
+        <span class="nav-ico">🏠</span>
+        <span>အိမ်</span>
+      </button>
+      <button id="nav-top10" onclick="switchTab('top10')">
+        <span class="nav-ico">🏆</span>
+        <span>ထိပ်တန်း</span>
+      </button>
+      <button id="nav-account" onclick="switchTab('account')">
+        <span class="nav-ico">👤</span>
+        <span>မိမိအကောင့်</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, onSnapshot,
+      collection, query, where, orderBy, limit, getDocs, addDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBkhOhuaqyZnq6ErZE67r3SaO-1rUr7eM0",
+      authDomain: "zoom-24b34.firebaseapp.com",
+      projectId: "zoom-24b34",
+      storageBucket: "zoom-24b34.firebasestorage.app",
+      messagingSenderId: "775574601478",
+      appId: "1:775574601478:web:c13c1a28d526b67951e887",
+      measurementId: "G-JD29Y6Y75E"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const MIN_WITHDRAW_COINS = 3000;
+    const MAX_DAILY_TASKS = 100;
+    const REFERRAL_REWARD_COINS = 25;
+    const AD_REQUIRED_MS = 8000;
+    const CHANNEL_JOIN_REWARD_COINS = 15;
+    const BOT_USERNAME = "neno77_BOT";
+
+    // Rotating HilltopAds Direct Links (1 link per task in sequence)
+    const AD_DIRECT_LINKS = [
+      "https://boring-active.com/yKadgA",
+      "https://motionless-bus.com/UuW30I",
+      "https://motionless-bus.com/6tsgQm"
+    ];
+
+    // Mandatory Channels (One by one on new user start with 7s timer)
+    const JOIN_CHANNELS = [
+      { id: "adcraftclass", title: "@adcraftclass", url: "https://t.me/adcraftclass" },
+      { id: "appmoneymm", title: "@appmoneymm", url: "https://t.me/appmoneymm" },
+      { id: "sayarkhantzaw", title: "@sayarkhantzaw", url: "https://t.me/sayarkhantzaw" }
+    ];
+
+    let currentUserId = null;
+    let currentUserData = null;
+
+    // Silent 8-second ad state
+    let adStartTimestamp = null;
+    let adProcessing = false;
+    let adLinkCursor = 0;
+
+    // Scratch card interactive state
+    let activeScratchPrize = 0;
+    let isScratchClaimedThisRound = false;
+    let isDrawingScratch = false;
+
+    // Channel join popup state
+    let cjQueue = [];
+    let cjIdx = 0;
+    let cjCountdownInterval = null;
+    let cjSecondsLeft = 7;
+
+    function renderTradingSparkline(price, unit, changePct, historySeries) {
+      const priceEl = document.getElementById("cornerCoinPrice");
+      const chgEl = document.getElementById("cornerCoinChange");
+      const polyEl = document.getElementById("cornerSparkPolyline");
+      const areaEl = document.getElementById("cornerSparkArea");
+      if (!priceEl || !chgEl || !polyEl || !areaEl) return;
+
+      const safePrice = Number.isFinite(Number(price)) ? Number(price) : 1;
+      const safeUnit = (unit || "MMK").trim();
+      const safeChg = (changePct || "+0.0%").trim();
+
+      let pts = Array.isArray(historySeries) && historySeries.length >= 2
+        ? historySeries.map((n) => Number(n)).filter((n) => Number.isFinite(n))
+        : [0.96, 1.01, 0.98, 1.04, 1.02, 1.06, safePrice];
+
+      if (pts.length < 2) pts = [safePrice * 0.96, safePrice];
+
+      const w = 102;
+      const h = 28;
+      const px = 2;
+      const pyTop = 4;
+      const pyBottom = 24;
+      const minV = Math.min(...pts);
+      const maxV = Math.max(...pts);
+      const span = maxV - minV || 0.01;
+
+      const coords = pts.map((v, i) => {
+        const x = px + (i / (pts.length - 1)) * (w - px * 2);
+        const ratio = (v - minV) / span;
+        const y = pyBottom - ratio * (pyBottom - pyTop);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+
+      polyEl.setAttribute("points", coords);
+      areaEl.setAttribute("points", `${coords} ${w - px},${h - 1} ${px},${h - 1}`);
+
+      priceEl.textContent = `${safePrice.toFixed(2)} ${safeUnit}`;
+      chgEl.textContent = safeChg;
+      chgEl.classList.toggle("down", safeChg.startsWith("-"));
+    }
+
+    function subscribeCoinRateLive() {
+      renderTradingSparkline(1.00, "MMK", "+2.4%", [0.96, 1.01, 0.98, 1.04, 1.02, 1.06, 1.00]);
+      onSnapshot(doc(db, "settings", "coinRate"), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        renderTradingSparkline(d.price, d.unit, d.changePct, d.history);
+      });
+    }
+
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function isWithdrawDay() {
+      const day = new Date().getDate();
+      return day === 1 || day === 15;
+    }
+
+    function normalizePhone(raw) {
+      return (raw || "").replace(/[^\d]/g, "");
+    }
+
+    function generateUniqueReferCode(uid) {
+      const cleanUid = (uid || "USER").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+      const randPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `NN${cleanUid.slice(-6)}${randPart}`;
+    }
+
+    function getOrCreateBrowserTestUid() {
+      const key = "neno_browser_uid";
+      try {
+        let uid = localStorage.getItem(key);
+        if (!uid) {
+          uid = "web_" + Math.random().toString(36).substring(2, 10);
+          localStorage.setItem(key, uid);
+        }
+        return uid;
+      } catch (e) {
+        return "web_guest_user";
+      }
+    }
+
+    function showMsg(elId, text, isOk = true) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "msg " + (isOk ? "ok" : "err");
+    }
+
+    function getInitials(name) {
+      const clean = (name || "U").replace(/^@/, "").trim();
+      return (clean[0] || "U").toUpperCase();
+    }
+
+    function renderAvatar(containerId, photoUrl, fallbackText) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.textContent = "";
+      const initials = getInitials(fallbackText);
+      if (photoUrl) {
+        const img = document.createElement("img");
+        img.src = photoUrl;
+        img.alt = initials;
+        img.referrerPolicy = "no-referrer";
+        img.onerror = () => {
+          el.textContent = initials;
+        };
+        el.appendChild(img);
+      } else {
+        el.textContent = initials;
+      }
+    }
+
+    function extractIncomingReferCode() {
+      const tgParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
+        ? String(tg.initDataUnsafe.start_param).trim().toUpperCase()
+        : "";
+      if (tgParam) return tgParam;
+
+      const params = new URLSearchParams(window.location.search);
+      const urlParam = params.get("startapp") || params.get("ref") || "";
+      return String(urlParam).trim().toUpperCase();
+    }
+
+    function getTelegramProfile() {
+      const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+      const startParam = extractIncomingReferCode();
+
+      if (tgUser && tgUser.id) {
+        const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim();
+        const username = tgUser.username ? `@${tgUser.username}` : (fullName || `User_${tgUser.id}`);
+        return {
+          uid: `tg_${tgUser.id}`,
+          username,
+          accountName: fullName || username,
+          photoUrl: tgUser.photo_url || "",
+          startParam
+        };
+      }
+
+      const webUid = getOrCreateBrowserTestUid();
+      return {
+        uid: webUid,
+        username: `@${webUid.slice(-6)}`,
+        accountName: "Neno User",
+        photoUrl: "",
+        startParam
+      };
+    }
+
+    async function rewardReferrerIfValid(refCode, newUserId) {
+      if (!refCode) return "";
+      const q = query(collection(db, "users"), where("referCode", "==", refCode), limit(1));
+      const snap = await getDocs(q);
+      if (snap.empty) return "";
+
+      const refDoc = snap.docs[0];
+      if (refDoc.id === newUserId) return "";
+
+      const refRef = doc(db, "users", refDoc.id);
+      const today = todayStr();
+
+      await runTransaction(db, async (transaction) => {
+        const freshSnap = await transaction.get(refRef);
+        if (!freshSnap.exists()) return;
+        const data = freshSnap.data();
+        const freshCoins = Number(data.coins || 0);
+        const freshRefCount = Number(data.referralCount || 0);
+        const freshScratchChances = Number(data.scratchChances || 0);
+        const prevTodayIncome = data.todayIncomeDate === today ? Number(data.todayIncome || 0) : 0;
+
+        transaction.update(refRef, {
+          coins: freshCoins + REFERRAL_REWARD_COINS,
+          referralCount: freshRefCount + 1,
+          scratchChances: freshScratchChances + 1,
+          todayIncomeDate: today,
+          todayIncome: prevTodayIncome + REFERRAL_REWARD_COINS
+        });
+      });
+
+      return refCode;
+    }
+
+    async function syncDailyResetIfNeeded() {
+      if (!currentUserId || !currentUserData) return;
+      const today = todayStr();
+      const updates = {};
+
+      if (currentUserData.taskDate !== today) {
+        updates.taskDate = today;
+        updates.tasksCompleted = 0;
+        updates.milestone100Awarded = false;
+      }
+      if (currentUserData.todayIncomeDate !== today) {
+        updates.todayIncomeDate = today;
+        updates.todayIncome = 0;
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await updateDoc(doc(db, "users", currentUserId), updates);
+        currentUserData = { ...currentUserData, ...updates };
+      }
+    }
+
+    async function addTodayAndTotalCoins(coinDelta) {
+      if (!currentUserId || !currentUserData || !coinDelta) return;
+      const today = todayStr();
+      const prevToday = currentUserData.todayIncomeDate === today ? Number(currentUserData.todayIncome || 0) : 0;
+      const newToday = prevToday + coinDelta;
+      const newTotal = Number(currentUserData.coins || 0) + coinDelta;
+
+      await updateDoc(doc(db, "users", currentUserId), {
+        coins: newTotal,
+        todayIncomeDate: today,
+        todayIncome: newToday
+      });
+
+      currentUserData.coins = newTotal;
+      currentUserData.todayIncomeDate = today;
+      currentUserData.todayIncome = newToday;
+    }
+
+    async function initTelegramUser() {
+      const profile = getTelegramProfile();
+      currentUserId = profile.uid;
+
+      document.getElementById("headerUserText").textContent = profile.username;
+      renderAvatar("headerAvatar", profile.photoUrl, profile.accountName);
+
+      const userRef = doc(db, "users", currentUserId);
+      const snap = await getDoc(userRef);
+      const today = todayStr();
+      let isNewUser = false;
+
+      if (!snap.exists()) {
+        isNewUser = true;
+        const myCode = generateUniqueReferCode(currentUserId);
+        const appliedRefCode = await rewardReferrerIfValid(profile.startParam, currentUserId);
+
+        currentUserData = {
+          userId: currentUserId,
+          username: profile.username,
+          accountName: profile.accountName,
+          photoUrl: profile.photoUrl,
+          referCode: myCode,
+          referredBy: appliedRefCode || "",
+          referralCount: 0,
+          coins: 0,
+          todayIncomeDate: today,
+          todayIncome: 0,
+          lastDailyClaim: "",
+          taskDate: today,
+          tasksCompleted: 0,
+          adLinkCursor: 0,
+          milestone100Awarded: false,
+          newUserScratchAvailable: true,
+          scratchChances: 0,
+          joinedChannels: [],
+          waveBank: null,
+          createdAt: serverTimestamp()
+        };
+        await setDoc(userRef, currentUserData);
+      } else {
+        currentUserData = snap.data();
+        const updates = {
+          userId: currentUserId,
+          username: profile.username,
+          accountName: profile.accountName
+        };
+        if (profile.photoUrl) {
+          updates.photoUrl = profile.photoUrl;
+        }
+        if (!currentUserData.referCode) {
+          updates.referCode = generateUniqueReferCode(currentUserId);
+        }
+        if (typeof currentUserData.newUserScratchAvailable !== "boolean") {
+          updates.newUserScratchAvailable = false;
+        }
+        if (typeof currentUserData.scratchChances !== "number") {
+          updates.scratchChances = 0;
+        }
+        if (typeof currentUserData.referralCount !== "number") {
+          updates.referralCount = 0;
+        }
+        if (typeof currentUserData.adLinkCursor !== "number") {
+          updates.adLinkCursor = 0;
+        }
+        if (!Array.isArray(currentUserData.joinedChannels)) {
+          updates.joinedChannels = [];
+        }
+        if (currentUserData.taskDate !== today) {
+          updates.taskDate = today;
+          updates.tasksCompleted = 0;
+          updates.milestone100Awarded = false;
+        }
+        if (currentUserData.todayIncomeDate !== today) {
+          updates.todayIncomeDate = today;
+          updates.todayIncome = 0;
+        }
+        await updateDoc(userRef, updates);
+        currentUserData = { ...currentUserData, ...updates };
+      }
+
+      adLinkCursor = Number(currentUserData.adLinkCursor || 0);
+      renderAllUI();
+
+      if (isNewUser) {
+        startNewUserChannelPopupIfNeeded();
+      }
+    }
+
+    function startNewUserChannelPopupIfNeeded() {
+      const claimed = Array.isArray(currentUserData?.joinedChannels) ? currentUserData.joinedChannels : [];
+      cjQueue = JOIN_CHANNELS.filter((ch) => !claimed.includes(ch.id));
+      cjIdx = 0;
+      if (cjQueue.length > 0) {
+        showChannelPopupStep();
+      }
+    }
+
+    function showChannelPopupStep() {
+      if (cjIdx >= cjQueue.length) {
+        clearInterval(cjCountdownInterval);
+        document.getElementById("channelJoinModal").classList.add("hidden");
+        return;
+      }
+
+      const item = cjQueue[cjIdx];
+      document.getElementById("cjStepBadge").textContent = `Channel ${cjIdx + 1} / ${cjQueue.length} · +${CHANNEL_JOIN_REWARD_COINS} Coins`;
+      document.getElementById("cjChannelName").textContent = "Channel join ပီး coin ရယူပါ";
+      document.getElementById("cjHiddenLinkText").textContent = item.url;
+
+      const btn = document.getElementById("cjJoinActionBtn");
+      const btnText = document.getElementById("cjJoinBtnText");
+      const sub = document.getElementById("cjTimerSub");
+
+      btn.disabled = true;
+      cjSecondsLeft = 7;
+      sub.textContent = `စောင့်ဆိုင်းချိန် ${cjSecondsLeft}s`;
+      btnText.textContent = `${cjSecondsLeft}s စောင့်ပါ`;
+
+      document.getElementById("channelJoinModal").classList.remove("hidden");
+
+      clearInterval(cjCountdownInterval);
+      cjCountdownInterval = setInterval(() => {
+        cjSecondsLeft -= 1;
+        if (cjSecondsLeft > 0) {
+          sub.textContent = `စောင့်ဆိုင်းချိန် ${cjSecondsLeft}s`;
+          btnText.textContent = `${cjSecondsLeft}s စောင့်ပါ`;
+        } else {
+          clearInterval(cjCountdownInterval);
+          sub.textContent = "Join icon ကို နှိပ်၍ ဝင်ရောက်ပါ";
+          btnText.textContent = "Join Channel (+15 Coins)";
+          btn.disabled = false;
+        }
+      }, 1000);
+    }
+
+    window.handleChannelJoinClick = async function () {
+      const btn = document.getElementById("cjJoinActionBtn");
+      if (btn.disabled || cjIdx >= cjQueue.length || !currentUserId) return;
+
+      btn.disabled = true;
+      const item = cjQueue[cjIdx];
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(item.url);
+      } else {
+        window.open(item.url, "_blank", "noopener,noreferrer");
+      }
+
+      const prevJoined = Array.isArray(currentUserData.joinedChannels) ? currentUserData.joinedChannels : [];
+      if (!prevJoined.includes(item.id)) {
+        const nextJoined = [...prevJoined, item.id];
+        await updateDoc(doc(db, "users", currentUserId), {
+          joinedChannels: nextJoined
+        });
+        currentUserData.joinedChannels = nextJoined;
+        await addTodayAndTotalCoins(CHANNEL_JOIN_REWARD_COINS);
+        renderAllUI();
+      }
+
+      document.getElementById("channelJoinModal").classList.add("hidden");
+      cjIdx += 1;
+
+      if (cjIdx < cjQueue.length) {
+        setTimeout(() => {
+          showChannelPopupStep();
+        }, 450);
+      }
+    };
+
+    function getTotalScratchChances() {
+      if (!currentUserData) return 0;
+      const newUserBonus = currentUserData.newUserScratchAvailable ? 1 : 0;
+      const earnedChances = Number(currentUserData.scratchChances || 0);
+      return newUserBonus + earnedChances;
+    }
+
+    function renderAllUI() {
+      if (!currentUserData) return;
+      const today = todayStr();
+      const coins = Number(currentUserData.coins || 0);
+      const todayIncome = currentUserData.todayIncomeDate === today ? Number(currentUserData.todayIncome || 0) : 0;
+      const tasksDone = currentUserData.taskDate === today ? Number(currentUserData.tasksCompleted || 0) : 0;
+      const pct = Math.min(100, Math.max(0, (tasksDone / MAX_DAILY_TASKS) * 100));
+
+      document.getElementById("homeTotalCoins").textContent = coins.toLocaleString();
+      document.getElementById("todayIncomeValue").textContent = todayIncome.toLocaleString();
+
+      const giftBtn = document.getElementById("dailyGiftBtn");
+      const giftStatus = document.getElementById("dailyGiftStatus");
+      if (currentUserData.lastDailyClaim === today) {
+        giftBtn.disabled = true;
+        giftStatus.textContent = "ရယူပြီး";
+      } else {
+        giftBtn.disabled = false;
+        giftStatus.textContent = "+5 Coins";
+      }
+
+      document.getElementById("taskCounterLabel").textContent = `${tasksDone}/${MAX_DAILY_TASKS}`;
+      document.getElementById("taskProgressBar").style.width = `${pct}%`;
+
+      const adBtn = document.getElementById("adTaskBtn");
+      if (tasksDone >= MAX_DAILY_TASKS) {
+        adBtn.disabled = true;
+        adBtn.innerHTML = `<span>✓</span><span>100/100</span>`;
+      } else {
+        adBtn.disabled = false;
+        adBtn.innerHTML = `<span>📺</span><span>Watch to Ads (+1 Coin)</span>`;
+      }
+
+      const chances = getTotalScratchChances();
+      document.getElementById("scratchChancesBadge").textContent = `${chances} ကြိမ်`;
+      const coverBtn = document.getElementById("openScratchCoverBtn");
+      const coverHint = document.getElementById("scratchCoverHint");
+      if (chances > 0) {
+        coverBtn.disabled = false;
+        coverHint.textContent = currentUserData.newUserScratchAvailable
+          ? "First Scratch (+20 Coins)"
+          : "Random 1 - 5 Coins";
+      } else {
+        coverBtn.disabled = true;
+        coverHint.textContent = "0 ကြိမ်";
+      }
+
+      const accName = currentUserData.accountName || "User";
+      const accUsername = currentUserData.username || "@user";
+      const accPhoto = currentUserData.photoUrl || "";
+      const refCode = currentUserData.referCode || "-";
+      const refCount = Number(currentUserData.referralCount || 0);
+
+      document.getElementById("accNameText").textContent = accName;
+      document.getElementById("accUsernameText").textContent = accUsername;
+      renderAvatar("accPfBox", accPhoto, accName);
+      document.getElementById("accCoinPopupAmount").textContent = coins.toLocaleString();
+
+      document.getElementById("myReferralCountVal").textContent = refCount.toLocaleString();
+      document.getElementById("myReferCodeDisplay").textContent = refCode;
+      document.getElementById("myInviteLinkInput").value =
+        `https://t.me/${BOT_USERNAME}?startapp=${encodeURIComponent(refCode)}`;
+
+      const bank = currentUserData.waveBank;
+      if (bank && bank.phone) {
+        document.getElementById("bankLinkForm").classList.add("hidden");
+        document.getElementById("waveWithdrawForm").classList.remove("hidden");
+        document.getElementById("lockedWaveName").value = bank.holderName || "";
+        document.getElementById("lockedWavePhone").value = bank.phone || "";
+      } else {
+        document.getElementById("bankLinkForm").classList.remove("hidden");
+        document.getElementById("waveWithdrawForm").classList.add("hidden");
+      }
+    }
+
+    window.claimDaily = async function () {
+      if (!currentUserId || !currentUserData) return;
+      await syncDailyResetIfNeeded();
+      const today = todayStr();
+      if (currentUserData.lastDailyClaim === today) return;
+
+      const prevToday = currentUserData.todayIncomeDate === today ? Number(currentUserData.todayIncome || 0) : 0;
+      const newCoins = Number(currentUserData.coins || 0) + 5;
+      const newToday = prevToday + 5;
+
+      await updateDoc(doc(db, "users", currentUserId), {
+        coins: newCoins,
+        lastDailyClaim: today,
+        todayIncomeDate: today,
+        todayIncome: newToday
+      });
+
+      currentUserData.coins = newCoins;
+      currentUserData.lastDailyClaim = today;
+      currentUserData.todayIncomeDate = today;
+      currentUserData.todayIncome = newToday;
+
+      renderAllUI();
+      showMsg("dailyMsg", "+5 Coins ရရှိပါပြီ", true);
+    };
+
+    window.startAdTask = async function () {
+      if (!currentUserId || !currentUserData) return;
+      await syncDailyResetIfNeeded();
+      const tasksDone = Number(currentUserData.tasksCompleted || 0);
+      if (tasksDone >= MAX_DAILY_TASKS) return;
+
+      const idx = adLinkCursor % AD_DIRECT_LINKS.length;
+      const selectedAdUrl = AD_DIRECT_LINKS[idx];
+      adLinkCursor = (idx + 1) % AD_DIRECT_LINKS.length;
+
+      adStartTimestamp = Date.now();
+      adProcessing = false;
+
+      if (tg && typeof tg.openLink === "function") {
+        tg.openLink(selectedAdUrl);
+      } else {
+        window.open(selectedAdUrl, "_blank", "noopener,noreferrer");
+      }
+    };
+
+    async function checkAdReturnSilent() {
+      if (!adStartTimestamp || adProcessing || !currentUserId || !currentUserData) return;
+
+      const elapsed = Date.now() - adStartTimestamp;
+      adStartTimestamp = null;
+
+      if (elapsed < AD_REQUIRED_MS) {
+        return;
+      }
+
+      adProcessing = true;
+      try {
+        await syncDailyResetIfNeeded();
+        const today = todayStr();
+        const tasksDone = currentUserData.taskDate === today ? Number(currentUserData.tasksCompleted || 0) : 0;
+        if (tasksDone >= MAX_DAILY_TASKS) return;
+
+        const newTasks = tasksDone + 1;
+        const prevToday = currentUserData.todayIncomeDate === today ? Number(currentUserData.todayIncome || 0) : 0;
+        const newCoins = Number(currentUserData.coins || 0) + 1;
+        const newToday = prevToday + 1;
+
+        const updates = {
+          coins: newCoins,
+          taskDate: today,
+          tasksCompleted: newTasks,
+          adLinkCursor: adLinkCursor,
+          todayIncomeDate: today,
+          todayIncome: newToday
+        };
+
+        if (newTasks >= MAX_DAILY_TASKS && !currentUserData.milestone100Awarded) {
+          updates.milestone100Awarded = true;
+          updates.scratchChances = Number(currentUserData.scratchChances || 0) + 1;
+        }
+
+        await updateDoc(doc(db, "users", currentUserId), updates);
+        currentUserData = { ...currentUserData, ...updates };
+        renderAllUI();
+      } catch (e) {
+        console.error(e);
+      } finally {
+        adProcessing = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        checkAdReturnSilent();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      checkAdReturnSilent();
+    });
+
+    // Scratch Card Logic
+    function paintScratchFoil() {
+      const canvas = document.getElementById("scratchCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.globalCompositeOperation = "source-over";
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#fef08a");
+      grad.addColorStop(0.5, "#f59e0b");
+      grad.addColorStop(1, "#b45309");
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(9, 13, 22, 0.78)";
+      ctx.font = "800 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ဆွဲခြစ်ပါ", canvas.width / 2, canvas.height / 2);
+    }
+
+    window.prepareScratchCard = function () {
+      if (!currentUserData || getTotalScratchChances() <= 0) return;
+
+      const isFirstNewUser = Boolean(currentUserData.newUserScratchAvailable);
+      activeScratchPrize = isFirstNewUser
+        ? 20
+        : Math.floor(Math.random() * 5) + 1;
+
+      isScratchClaimedThisRound = false;
+      document.getElementById("scratchPrizeReveal").textContent = `+${activeScratchPrize} Coins`;
+      document.getElementById("openScratchCoverBtn").classList.add("hidden");
+      document.getElementById("scratchStage").classList.remove("hidden");
+      paintScratchFoil();
+    };
+
+    function getCanvasPos(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function eraseAtPoint(x, y) {
+      const canvas = document.getElementById("scratchCanvas");
+      if (!canvas || isScratchClaimedThisRound) return;
+      const ctx = canvas.getContext("2d");
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparentPixels = 0;
+      const totalPixels = imgData.length / 4;
+      for (let i = 3; i < imgData.length; i += 4) {
+        if (imgData[i] < 128) transparentPixels++;
+      }
+
+      if (transparentPixels / totalPixels >= 0.36) {
+        finalizeScratchReward();
+      }
+    }
+
+    async function finalizeScratchReward() {
+      if (isScratchClaimedThisRound || !currentUserId || !currentUserData || !activeScratchPrize) return;
+      isScratchClaimedThisRound = true;
+      isDrawingScratch = false;
+
+      const prize = activeScratchPrize;
+      const wasNewUser = Boolean(currentUserData.newUserScratchAvailable);
+      const currentEarnedChances = Number(currentUserData.scratchChances || 0);
+
+      const updates = {};
+      if (wasNewUser) {
+        updates.newUserScratchAvailable = false;
+      } else if (currentEarnedChances > 0) {
+        updates.scratchChances = currentEarnedChances - 1;
+      }
+
+      currentUserData = { ...currentUserData, ...updates };
+      await updateDoc(doc(db, "users", currentUserId), updates);
+      await addTodayAndTotalCoins(prize);
+
+      document.getElementById("scratchStage").classList.add("hidden");
+      document.getElementById("openScratchCoverBtn").classList.remove("hidden");
+      activeScratchPrize = 0;
+
+      renderAllUI();
+      document.getElementById("scratchPopupCoins").textContent = `+${prize} Coins`;
+      document.getElementById("scratchRewardModal").classList.remove("hidden");
+    }
+
+    window.closeScratchPopup = function () {
+      document.getElementById("scratchRewardModal").classList.add("hidden");
+    };
+
+    const scratchCanvasEl = document.getElementById("scratchCanvas");
+    scratchCanvasEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      isDrawingScratch = true;
+      const pos = getCanvasPos(scratchCanvasEl, e);
+      eraseAtPoint(pos.x, pos.y);
+    });
+    scratchCanvasEl.addEventListener("pointermove", (e) => {
+      if (!isDrawingScratch) return;
+      e.preventDefault();
+      const pos = getCanvasPos(scratchCanvasEl, e);
+      eraseAtPoint(pos.x, pos.y);
+    });
+    window.addEventListener("pointerup", () => {
+      isDrawingScratch = false;
+    });
+
+    window.loadLeaderboard = async function () {
+      const listEl = document.getElementById("leaderboardList");
+      const rankEl = document.getElementById("myGlobalRankValue");
+      listEl.textContent = "Loading...";
+      rankEl.textContent = "-";
+
+      const q = query(collection(db, "users"), orderBy("coins", "desc"));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        listEl.textContent = "ဒေတာ မရှိသေးပါ";
+        return;
+      }
+
+      const allUsers = [];
+      snap.forEach((docSnap) => {
+        allUsers.push({ id: docSnap.id, ...docSnap.data() });
+      });
+
+      const top10 = allUsers.slice(0, 10);
+      listEl.textContent = "";
+
+      top10.forEach((d, idx) => {
+        const rank = idx + 1;
+        const displayName = d.accountName || d.username || d.id;
+
+        const row = document.createElement("div");
+        row.className = "leader-row";
+
+        const left = document.createElement("div");
+        left.className = "leader-left";
+
+        const badge = document.createElement("span");
+        badge.className = `rank-pill ${rank <= 3 ? `rank-${rank}` : ""}`;
+        badge.textContent = `#${rank}`;
+
+        const pf = document.createElement("span");
+        pf.className = "leader-pf";
+        const initials = getInitials(displayName);
+        if (d.photoUrl) {
+          const img = document.createElement("img");
+          img.src = d.photoUrl;
+          img.alt = initials;
+          img.referrerPolicy = "no-referrer";
+          img.onerror = () => {
+            pf.textContent = initials;
+          };
+          pf.appendChild(img);
+        } else {
+          pf.textContent = initials;
+        }
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "leader-name";
+        nameSpan.textContent = displayName;
+
+        const coinsSpan = document.createElement("span");
+        coinsSpan.className = "leader-coins";
+        coinsSpan.textContent = `${Number(d.coins || 0).toLocaleString()} Coins`;
+
+        left.appendChild(badge);
+        left.appendChild(pf);
+        left.appendChild(nameSpan);
+        row.appendChild(left);
+        row.appendChild(coinsSpan);
+        listEl.appendChild(row);
+      });
+
+      const myIndex = allUsers.findIndex((u) => u.id === currentUserId);
+      if (myIndex !== -1) {
+        rankEl.textContent = `#${myIndex + 1} / ${allUsers.length}`;
+      } else {
+        rankEl.textContent = "-";
+      }
+    };
+
+    window.linkWaveBank = async function () {
+      if (!currentUserId || !currentUserData) return;
+      if (currentUserData.waveBank && currentUserData.waveBank.phone) return;
+
+      const holderName = document.getElementById("waveHolderName").value.trim();
+      const normalizedPhone = normalizePhone(document.getElementById("wavePhoneInput").value);
+
+      if (!holderName) {
+        showMsg("bankLinkMsg", "နာမည် ထည့်ပါ", false);
+        return;
+      }
+      if (!normalizedPhone || normalizedPhone.length < 7) {
+        showMsg("bankLinkMsg", "မှန်ကန်သော ဖုန်းနံပါတ် ထည့်ပါ", false);
+        return;
+      }
+
+      const phoneLockRef = doc(db, "linkedWavePhones", normalizedPhone);
+      const userRef = doc(db, "users", currentUserId);
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const lockSnap = await transaction.get(phoneLockRef);
+          if (lockSnap.exists()) {
+            const existingOwner = lockSnap.data().userId;
+            if (existingOwner && existingOwner !== currentUserId) {
+              throw new Error("PHONE_ALREADY_USED");
+            }
+          }
+
+          const freshUserSnap = await transaction.get(userRef);
+          if (freshUserSnap.exists() && freshUserSnap.data().waveBank?.phone) {
+            throw new Error("ALREADY_LINKED");
+          }
+
+          const bankData = {
+            provider: "Wave",
+            holderName,
+            phone: normalizedPhone,
+            lockedAt: new Date().toISOString()
+          };
+
+          transaction.set(phoneLockRef, {
+            userId: currentUserId,
+            holderName,
+            phone: normalizedPhone,
+            linkedAt: serverTimestamp()
+          });
+
+          transaction.update(userRef, {
+            waveBank: bankData
+          });
+        });
+
+        currentUserData.waveBank = {
+          provider: "Wave",
+          holderName,
+          phone: normalizedPhone
+        };
+        renderAllUI();
+      } catch (err) {
+        if (err.message === "PHONE_ALREADY_USED") {
+          showMsg("bankLinkMsg", "ဤဖုန်းနံပါတ်ကို အခြားအကောင့်တွင် အသုံးပြုထားပြီး ဖြစ်ပါသည်", false);
+        } else {
+          showMsg("bankLinkMsg", "ဘဏ်ချိတ်ဆက်မှု မအောင်မြင်ပါ", false);
+        }
+      }
+    };
+
+    window.submitWaveWithdraw = async function () {
+      if (!currentUserId || !currentUserData) return;
+      const bank = currentUserData.waveBank;
+      if (!bank || !bank.phone) {
+        showMsg("wdMsg", "ဦးစွာ Wave ဘဏ်ချိတ်ဆက်ပါ", false);
+        return;
+      }
+
+      if (!isWithdrawDay()) {
+        showMsg("wdMsg", "လစဉ် ၁ ရက်နေ့နှင့် ၁၅ ရက်နေ့တွင်သာ ငွေထုတ်နိုင်ပါသည်", false);
+        return;
+      }
+
+      const amount = Number(document.getElementById("wdCoinAmount").value);
+      const balance = Number(currentUserData.coins || 0);
+
+      if (!amount || amount < MIN_WITHDRAW_COINS) {
+        showMsg("wdMsg", `အနည်းဆုံး ${MIN_WITHDRAW_COINS.toLocaleString()} Coins ထည့်ပါ`, false);
+        return;
+      }
+      if (amount > balance) {
+        showMsg("wdMsg", "လက်ကျန် Coin မလုံလောက်ပါ", false);
+        return;
+      }
+
+      const newBalance = balance - amount;
+      await updateDoc(doc(db, "users", currentUserId), {
+        coins: newBalance
+      });
+
+      await addDoc(collection(db, "withdrawals"), {
+        userId: currentUserId,
+        accountName: currentUserData.accountName || "User",
+        username: currentUserData.username || "@user",
+        method: "Wave",
+        holderName: bank.holderName,
+        phone: bank.phone,
+        coins: amount,
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
+
+      currentUserData.coins = newBalance;
+      document.getElementById("wdCoinAmount").value = "";
+      renderAllUI();
+      showMsg("wdMsg", `${amount.toLocaleString()} Coins ငွေထုတ်တောင်းဆိုမှု ပို့ပြီးပါပြီ`, true);
+      loadWithdrawHistory();
+    };
+
+    window.loadWithdrawHistory = async function () {
+      const listEl = document.getElementById("withdrawHistoryList");
+      if (!currentUserId) return;
+      listEl.textContent = "Loading...";
+
+      const q = query(collection(db, "withdrawals"), where("userId", "==", currentUserId));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        listEl.textContent = "ငွေထုတ်မှတ်တမ်း မရှိသေးပါ";
+        return;
+      }
+
+      const items = [];
+      snap.forEach((docSnap) => {
+        items.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      listEl.textContent = "";
+      items.forEach((it) => {
+        const stRaw = (it.status || "pending").toLowerCase();
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        const top = document.createElement("div");
+        top.className = "history-top";
+
+        const amt = document.createElement("span");
+        amt.textContent = `${Number(it.coins || 0).toLocaleString()} Coins · Wave`;
+
+        const st = document.createElement("span");
+        st.className = `status-pill ${stRaw}`;
+        st.textContent = it.status || "pending";
+
+        top.appendChild(amt);
+        top.appendChild(st);
+
+        const sub = document.createElement("div");
+        sub.className = "muted";
+        sub.textContent = `${it.holderName || "-"} | ${it.phone || "-"}`;
+
+        div.appendChild(top);
+        div.appendChild(sub);
+        listEl.appendChild(div);
+      });
+    };
+
+    window.copyInviteLink = async function () {
+      const input = document.getElementById("myInviteLinkInput");
+      const textToCopy = input.value;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textToCopy);
+        } else {
+          input.select();
+          document.execCommand("copy");
+        }
+        showMsg("refMsg", "Copy ယူပြီးပါပြီ", true);
+      } catch (e) {
+        showMsg("refMsg", "Copy ယူ၍ မရပါ", false);
+      }
+    };
+
+    window.shareInviteLink = function () {
+      const input = document.getElementById("myInviteLinkInput");
+      const inviteUrl = input ? input.value : "";
+      if (!inviteUrl) return;
+
+      const shareMessage =
+        "🎁 Neno (@neno77_BOT) မှာ Coin တွေစုပြီး Wave နဲ့ ငွေထုတ်ကြမယ်!\n" +
+        "မိတ်ဆွေကို ဖိတ်ခေါ်လိုက်ပါတယ် 👇";
+
+      const shareTgUrl =
+        "https://t.me/share/url?url=" +
+        encodeURIComponent(inviteUrl) +
+        "&text=" +
+        encodeURIComponent(shareMessage);
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(shareTgUrl);
+      } else {
+        window.open(shareTgUrl, "_blank", "noopener,noreferrer");
+      }
+    };
+
+    window.openAccountPanel = function (panelName) {
+      ["withdraw", "history", "refer"].forEach((p) => {
+        document.getElementById(`panel-${p}`).classList.toggle("hidden", p !== panelName);
+        document.getElementById(`actBtn-${p}`).classList.toggle("active-action", p === panelName);
+      });
+      if (panelName === "history") {
+        loadWithdrawHistory();
+      }
+    };
+
+    window.switchTab = function (tabName) {
+      ["home", "top10", "account"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tabName);
+      });
+
+      if (tabName === "top10") {
+        loadLeaderboard();
+      } else if (tabName === "account") {
+        renderAllUI();
+      }
+    };
+
+    subscribeCoinRateLive();
+
+    setTimeout(async () => {
+      try {
+        await initTelegramUser();
+      } catch (err) {
+        console.error(err);
+      } finally {
+        document.getElementById("splash").classList.add("hidden");
+      }
+    }, 3000);
+  </script>
+</body>
+</html>
